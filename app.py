@@ -28,14 +28,14 @@ tab_analyze, tab_power, tab_cuped, tab_about = st.tabs(
     ["Analyze a test", "Plan a test (power)", "CUPED: faster tests", "How it works"])
 
 # ---------------- Analyze ----------------
-with tab_analyze:
+def analyze_tab():
     src = st.radio("Data", ["Cookie Cats mobile-game test (90,189 players)", "Upload my own CSV"],
                    horizontal=True)
     if src.startswith("Upload"):
         up = st.file_uploader("CSV with one row per user: a group column and a 0/1 metric column", type="csv")
         if up is None:
             st.info("Upload a file to continue.")
-            st.stop()
+            return
         df = pd.read_csv(up)
     else:
         df = load_sample()
@@ -48,14 +48,14 @@ with tab_analyze:
     groups = sorted(df[group_col].dropna().unique().tolist())
     if len(groups) != 2:
         st.error(f"The group column needs exactly 2 groups; found {len(groups)}.")
-        st.stop()
+        return
     control = c2.selectbox("Control (A)", groups, index=0)
     variant = [g for g in groups if g != control][0]
     c2.caption(f"Variant (B): **{variant}**")
     binary_cols = [c for c in df.columns if df[c].dropna().isin([0, 1, True, False]).all() and c != group_col]
     if not binary_cols:
         st.error("No 0/1 metric column found.")
-        st.stop()
+        return
     metric = c3.selectbox("Metric (0/1)", binary_cols,
                           index=binary_cols.index("retention_7") if "retention_7" in binary_cols else 0)
 
@@ -137,6 +137,10 @@ with tab_analyze:
                  f"Mann-Whitney p = {mw['p_value']:.4f}. Bootstrap 95% CI for the median difference: "
                  f"{boot['ci_low']:+.1f} to {boot['ci_high']:+.1f}.")
         st.caption("Means are pulled around by a few heavy players, so medians and rank tests are safer here.")
+
+
+with tab_analyze:
+    analyze_tab()
 
 # ---------------- Power ----------------
 with tab_power:
