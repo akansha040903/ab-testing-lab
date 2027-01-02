@@ -2,6 +2,8 @@
 
 **Should we ship it?** A Streamlit app that checks an experiment end to end and turns the statistics into a clear recommendation, demonstrated on a real 90,189-player mobile-game test.
 
+**[▶ Open the live app](https://akansha040903-ab-testing-lab-app-zammlv.streamlit.app/)**
+
 ![App screenshot](docs/analyze.png)
 
 ## The case: Cookie Cats
